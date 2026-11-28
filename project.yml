@@ -1,0 +1,29 @@
+name: KSign
+options:
+  bundleIdPrefix: com.ksign
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    from: "0.9.19"
+
+targets:
+  KSign:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: KSign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ksign.app
+        INFOPLIST_FILE: KSign/Info.plist
+        SWIFT_VERSION: "5.9"
+        SWIFT_OBJC_BRIDGING_HEADER: KSign/Bridge/KSign-Bridging-Header.h
+        ENABLE_BITCODE: NO
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - package: ZIPFoundation
