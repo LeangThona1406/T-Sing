@@ -9,6 +9,9 @@ packages:
   ZIPFoundation:
     url: https://github.com/weichsel/ZIPFoundation.git
     from: "0.9.19"
+  OpenSSL:
+    url: https://github.com/krzyzanowskim/OpenSSL.git
+    from: "3.6.5000"
 
 targets:
   KSign:
@@ -24,7 +27,15 @@ targets:
         SWIFT_VERSION: "5.9"
         SWIFT_OBJC_BRIDGING_HEADER: KSign/Bridge/KSign-Bridging-Header.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CLANG_CXX_LANGUAGE_STANDARD: "gnu++17"
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/KSign/Bridge/zsign"
+          - "$(SRCROOT)/KSign/Bridge/zsign/common"
+          - "$(SRCROOT)/KSign/Bridge/zsign/third-party/minizip"
+          - "$(SRCROOT)/KSign/Bridge/zsign/third-party/zlib"
         ENABLE_BITCODE: NO
         CODE_SIGN_STYLE: Automatic
     dependencies:
       - package: ZIPFoundation
+      - package: OpenSSL

@@ -114,6 +114,17 @@ final class IPAManager: ObservableObject {
             version: options.customVersion
         )
 
+        // Copy any selected dylibs into a temporary folder for zsign
+        var localDylibPaths: [String] = []
+        for dylibURL in options.dylibURLs {
+            let accessed = dylibURL.startAccessingSecurityScopedResource()
+            defer { if accessed { dylibURL.stopAccessingSecurityScopedResource() } }
+            let dest = workDir.appendingPathComponent(dylibURL.lastPathComponent)
+            try? fileManager.removeItem(at: dest)
+            try fileManager.copyItem(at: dylibURL, to: dest)
+            localDylibPaths.append(dest.path)
+        }
+
         // Invoke Objective-C++ ZSign bridge (Swift bridges NSError** methods to throwing Void)
         do {
             try ZSignWrapper.signAppBundle(
@@ -122,7 +133,13 @@ final class IPAManager: ObservableObject {
                 p12Password: options.certificate.password,
                 provisionPath: provURL.path,
                 bundleIdentifier: options.customBundleId,
-                displayName: options.customAppName
+                bundleVersion: options.customVersion,
+                displayName: options.customAppName,
+                dylibPaths: localDylibPaths,
+                weakInject: options.weakInject,
+                enableDocuments: options.enableDocuments,
+                removeExtensions: options.removeExtensions,
+                removeWatchApp: options.removeWatchApp
             )
         } catch {
             throw IPAServiceError.signingFailed(error.localizedDescription)

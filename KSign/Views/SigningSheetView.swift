@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SigningSheetView: View {
     @Environment(\.dismiss) private var dismiss
@@ -12,8 +13,16 @@ struct SigningSheetView: View {
     @State private var bundleId: String
     @State private var version: String
     @State private var selectedCert: CertificateItem?
+    @State private var dylibURLs: [URL] = []
+    @State private var weakInject = false
+    @State private var enableDocuments = false
+    @State private var removeExtensions = false
+    @State private var removeWatchApp = false
+    @State private var showDylibPicker = false
     @State private var isSigning = false
     @State private var errorMessage: String?
+
+    private let dylibType = UTType(filenameExtension: "dylib") ?? .data
 
     init(item: IPAItem) {
         self.item = item
@@ -46,6 +55,29 @@ struct SigningSheetView: View {
                     }
                 }
 
+                Section("Tweak / Dylib Injection") {
+                    Button {
+                        showDylibPicker = true
+                    } label: {
+                        Label("Add .dylib Tweak", systemImage: "plus.circle")
+                    }
+                    ForEach(dylibURLs, id: \.self) { url in
+                        Text(url.lastPathComponent)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .onDelete { offsets in
+                        dylibURLs.remove(atOffsets: offsets)
+                    }
+                    Toggle("Weak Inject", isOn: $weakInject)
+                }
+
+                Section("Advanced Options") {
+                    Toggle("Enable File Sharing", isOn: $enableDocuments)
+                    Toggle("Remove App Extensions (PlugIns)", isOn: $removeExtensions)
+                    Toggle("Remove Watch App", isOn: $removeWatchApp)
+                }
+
                 Section {
                     Button {
                         Task { await performSign() }
@@ -75,6 +107,15 @@ struct SigningSheetView: View {
                     selectedCert = certManager.certificates.first
                 }
             }
+            .fileImporter(
+                isPresented: $showDylibPicker,
+                allowedContentTypes: [dylibType],
+                allowsMultipleSelection: true
+            ) { result in
+                if let urls = try? result.get() {
+                    dylibURLs.append(contentsOf: urls)
+                }
+            }
             .alert("Signing Error", isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { if !$0 { errorMessage = nil } }
@@ -95,7 +136,12 @@ struct SigningSheetView: View {
             customAppName: appName,
             customBundleId: bundleId,
             customVersion: version,
-            certificate: cert
+            certificate: cert,
+            dylibURLs: dylibURLs,
+            weakInject: weakInject,
+            enableDocuments: enableDocuments,
+            removeExtensions: removeExtensions,
+            removeWatchApp: removeWatchApp
         )
 
         do {

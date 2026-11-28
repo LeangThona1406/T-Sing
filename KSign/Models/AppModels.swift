@@ -40,4 +40,9 @@ struct SigningOptions {
     var customBundleId: String
     var customVersion: String
     var certificate: CertificateItem
+    var dylibURLs: [URL] = []
+    var weakInject: Bool = false
+    var enableDocuments: Bool = false
+    var removeExtensions: Bool = false
+    var removeWatchApp: Bool = false
 }
