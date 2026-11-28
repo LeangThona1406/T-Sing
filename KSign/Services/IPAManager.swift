@@ -114,20 +114,18 @@ final class IPAManager: ObservableObject {
             version: options.customVersion
         )
 
-        // Invoke Objective-C++ ZSign bridge
-        var errorPtr: NSError?
-        let success = ZSignWrapper.signAppBundle(
-            atPath: appBundle.path,
-            p12Path: p12URL.path,
-            p12Password: options.certificate.password,
-            provisionPath: provURL.path,
-            bundleIdentifier: options.customBundleId,
-            displayName: options.customAppName,
-            error: &errorPtr
-        )
-
-        if !success {
-            throw IPAServiceError.signingFailed(errorPtr?.localizedDescription ?? "Unknown native signing error.")
+        // Invoke Objective-C++ ZSign bridge (Swift bridges NSError** methods to throwing Void)
+        do {
+            try ZSignWrapper.signAppBundle(
+                atPath: appBundle.path,
+                p12Path: p12URL.path,
+                p12Password: options.certificate.password,
+                provisionPath: provURL.path,
+                bundleIdentifier: options.customBundleId,
+                displayName: options.customAppName
+            )
+        } catch {
+            throw IPAServiceError.signingFailed(error.localizedDescription)
         }
 
         // Re-zip Payload into signed IPA
